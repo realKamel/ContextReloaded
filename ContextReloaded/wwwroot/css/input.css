@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: Comfortaa;
+  src: url("~/assets/fonts/Comfortaa-Regular.ttf");
+}
+
+.font-comfortaa {
+  font-family: "Comfortaa", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
