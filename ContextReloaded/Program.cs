@@ -1,3 +1,9 @@
+using ContextReloaded.Services;
+using ContextReloaded.WebAppHelper;
+using Microsoft.SemanticKernel;
+using Microsoft.SemanticKernel.Connectors.MongoDB;
+using MongoDB.Driver;
+
 namespace ContextReloaded;
 
 public class Program
@@ -6,16 +12,7 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        // Add services to the container.
-        if (builder.Environment.IsDevelopment())
-        {
-            builder.Services.AddControllersWithViews()
-                .AddRazorRuntimeCompilation();
-        }
-        else
-        {
-            builder.Services.AddControllersWithViews();
-        }
+        builder.Services.AddWebAppServices(builder.Configuration, builder.Environment);
 
         var app = builder.Build();
 
@@ -36,8 +33,8 @@ public class Program
         app.MapStaticAssets();
 
         app.MapControllerRoute(
-            name: "default",
-            pattern: "{controller=Home}/{action=Index}/{id?}")
+                name: "default",
+                pattern: "{controller=Home}/{action=Index}/{id?}")
             .WithStaticAssets();
 
         app.Run();
