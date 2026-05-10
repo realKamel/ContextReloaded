@@ -1,10 +1,18 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: Comfortaa;
-  src: url("~/assets/fonts/Comfortaa-Regular.ttf");
+@keyframes subtle-glow {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.8;
+  }
 }
-
-.font-comfortaa {
-  font-family: "Comfortaa", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+.glow-effect {
+  animation: subtle-glow 4s ease-in-out infinite;
+}
+.glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
 }
