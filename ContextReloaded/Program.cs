@@ -1,8 +1,4 @@
-using ContextReloaded.Services;
 using ContextReloaded.WebAppHelper;
-using Microsoft.SemanticKernel;
-using Microsoft.SemanticKernel.Connectors.MongoDB;
-using MongoDB.Driver;
 
 namespace ContextReloaded;
 
@@ -21,9 +17,21 @@ public class Program
         {
             app.UseExceptionHandler("/Home/Error");
             // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+            app.UseDeveloperExceptionPage();
             app.UseHsts();
         }
 
+        app.Use(async (context, next) =>
+        {
+            try
+            {
+                await next.Invoke(context);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+            }
+        });
         app.UseHttpsRedirection();
 
         app.UseRouting();

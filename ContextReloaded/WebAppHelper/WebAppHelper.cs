@@ -1,4 +1,5 @@
 using ContextReloaded.Services;
+using Microsoft.Extensions.AI;
 using Microsoft.SemanticKernel;
 using MongoDB.Driver;
 
@@ -31,19 +32,20 @@ public static class WebAppHelper
             return client.GetDatabase(databaseName);
         });
 
-        services.AddSingleton(sp =>
-        {
-            var kernelBuilder = Kernel.CreateBuilder();
+        services.AddKernel();
 
-            kernelBuilder.AddOpenAIChatCompletion(
-                modelId: configuration["OpenAiConfigurations:ChatCompletionModel"]!,
-                apiKey: configuration["OpenAiConfigurations:ApiKey"]!);
+        // Register OpenAI services into the SAME DI container
+        services.AddOpenAIChatCompletion(
+            modelId: configuration["OpenAiConfigurations:ChatCompletionModel"]!,
+            apiKey: configuration["OpenAiConfigurations:ApiKey"]!
+        );
 
-            kernelBuilder.AddOpenAITextEmbeddingGeneration(configuration["OpenAiConfigurations:EmbeddingModel"], apiKey: configuration["OpenAiConfigurations:ApiKey"]!);
-
-            var kernel = kernelBuilder.Build();
-            return kernel;
-        });
+#pragma warning disable SKEXP0010 // Type is for evaluation purposes only and is subject to change or removal in future updates. Suppress this diagnostic to proceed.
+        services.AddOpenAIEmbeddingGenerator(
+            modelId: configuration["OpenAiConfigurations:EmbeddingModel"]!,
+            apiKey: configuration["OpenAiConfigurations:ApiKey"]!
+        );
+#pragma warning restore SKEXP0010 // Type is for evaluation purposes only and is subject to change or removal in future updates. Suppress this diagnostic to proceed.
 
         services.AddScoped<RagServices>();
         services.AddScoped<FileService>();
