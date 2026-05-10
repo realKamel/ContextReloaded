@@ -1,0 +1,151 @@
+@{
+    ViewData["Title"] = "Chat";
+}
+<section class="flex flex-col h-screen overflow-hidden" x-data="chatApp()">
+    <!-- Chat Area -->
+    <div x-ref="messagesContainer"
+         class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 min-w-4xl max-w-7xl mx-auto scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+
+        <template x-for="msg in messages" :key="msg.id">
+            <div>
+                <!-- User Message -->
+                <div x-show="msg.isMe" class="flex justify-end mb-4">
+                    <div class="max-w-2xl bg-blue-600 text-white p-4 rounded-2xl rounded-tr-none shadow-sm"
+                         x-text="msg.text"></div>
+                </div>
+
+                <!-- AI Message -->
+                <div x-show="!msg.isMe" class="flex justify-start gap-4 mb-4">
+                    <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white shrink-0">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div class="max-w-2xl bg-white border border-gray-200 p-4 rounded-2xl rounded-tl-none shadow-sm text-gray-700">
+                        <p class="mb-2" x-html="msg.text"></p>
+                        <!-- Sources (if any) -->
+                        <template x-if="msg.sources && msg.sources.length">
+                            <div class="mt-2 pt-2 border-t border-gray-100">
+                                <p class="text-xs text-gray-400 mb-1">Sources:</p>
+                                <template x-for="source in msg.sources" :key="source">
+                                    <span class="inline-block text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded mr-1" x-text="source"></span>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Loading Indicator -->
+        <div x-show="isLoading" class="flex justify-start gap-4">
+            <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white shrink-0">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+            <div class="bg-white border border-gray-200 p-4 rounded-2xl rounded-tl-none shadow-sm">
+                <div class="flex gap-1">
+                    <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                    <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                    <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div x-show="error" x-transition class="flex justify-center">
+            <div class="bg-red-100 text-red-700 px-4 py-2 rounded-lg text-sm" x-text="error"></div>
+        </div>
+    </div>
+
+    <!-- Pinned Input Area -->
+    <div class="p-4 bg-white shrink-0">
+        <div class="max-w-3xl mx-auto relative">
+            <textarea x-model="newMessage" x-ref="input" rows="1" placeholder="Ask me anything..."
+                      class="w-full p-4 pr-16 bg-gray-100 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none resize-none"
+                      x-on:keydown.enter.prevent="sendMessage"></textarea>
+            <div class="absolute right-3 bottom-3 flex gap-2">
+                <button x-on:click="sendMessage" :disabled="!newMessage.trim() || isLoading"
+                        :class="(!newMessage.trim() || isLoading) ? 'opacity-50 cursor-not-allowed' : ''"
+                        class="p-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition active:scale-90 duration-200">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+        <p class="text-center text-xs text-gray-400 mt-2">AI can make mistakes. Check important info.</p>
+    </div>
+</section>
+<script>
+    function chatApp() {
+        return {
+            messages: [],
+            newMessage: '',
+            isLoading: false,
+            error: null,
+            apiUrl: '/Home/Chat',  // your MVC endpoint
+
+            init() {
+                this.scrollToBottom();
+                this.$nextTick(() => this.$refs.input.focus());
+            },
+
+            // Build history for API (role + content only)
+            getHistory() {
+                return this.messages
+                    .filter(m => m.text.trim())
+                    .map(m => ({
+                        role: m.isMe ? 'user' : 'assistant',
+                        content: m.text
+                    }));
+            },
+
+            async sendMessage() {
+                if (!this.newMessage.trim() || this.isLoading) return;
+
+                this.error = null;
+
+                const userMsg = {
+                    id: Date.now(),
+                    text: this.newMessage.trim(),
+                    isMe: true,
+                    time: new Date().toLocaleTimeString()
+                };
+
+                this.messages.push(userMsg);
+                this.newMessage = '';
+                this.isLoading = true;
+                this.scrollToBottom();
+
+                try {
+                    const response = await axios.post(this.apiUrl, {
+                        question: userMsg.text,           // matches ChatRequest.Question
+                        history: this.getHistory()         // matches ChatRequest.History
+                    }, {
+                        headers: { 'Content-Type': 'application/json' },
+                        timeout: 30000
+                    });
+
+                    this.messages.push({
+                        id: Date.now(),
+                        text: response.data.answer,       // matches your JsonResult
+                        isMe: false,
+                        time: new Date().toLocaleTimeString()
+                    });
+
+                } catch (err) {
+                    console.error('Failed:', err);
+                    this.error = err.response?.data?.message || 'Failed to get response.';
+                    this.messages.pop(); // remove user msg on error
+                } finally {
+                    this.isLoading = false;
+                    this.scrollToBottom();
+                    this.$nextTick(() => this.$refs.input.focus());
+                }
+            },
+
+            scrollToBottom() {
+                this.$nextTick(() => {
+                    const container = this.$refs.messagesContainer;
+                    if (container) container.scrollTop = container.scrollHeight;
+                });
+            }
+        }
+    }
+</script>

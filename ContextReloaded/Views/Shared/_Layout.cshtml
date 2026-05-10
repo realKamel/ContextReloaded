@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -7,37 +7,53 @@
     <title>@ViewData["Title"] - ContextReloaded</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/css/all.min.css">
-        <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-        <link rel="stylesheet" href="~/ContextReloaded.styles.css" asp-append-version="true" />
-    </head>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ContextReloaded.styles.css" asp-append-version="true" />
+    <script defer src="~/lib/alpinejs/cdn.min.js"></script>
+       
+</head>
 
-    <body class="container-fluid">
-        <div class="row justify-content-between">
-            <header class="col-2 rounded-end-1 border-end shadow-sm">
-                <nav>
-                    <div>
-                        <p class="text-center h5 link-underline-info font-comfortaa pt-3">ContextReloaded</p>
-                        <ul class="ps-0">
-                            <li class="cursor-pointer nav-link rounded-1 p-1 d-flex align-items-center gap-1"><i
-                                class="fa-solid fa-pen-to-square"></i>Chat</li>
-                                <li class="cursor-pointer nav-link rounded-1 p-1 d-flex align-items-center gap-1"><i
-                                    class="fa-solid fa-arrow-up-from-bracket"></i>Upload File</li>
-                                </ul>
-                            </div>
-                        </nav>
-                    </header>
-                    <div class="container col-10">
-                        <main role="main" class="bg-white">
-                            @RenderBody()
-                        </main>
+<body class="container-fluid max-h-dvh">
+    <div class="grid grid-cols-12 justify-between">
+        <header id="SideBar" class="col-span-2 bg-white border-r border-gray-200 shadow-sm transition-all duration-200">
+            <nav class="h-dvh flex flex-col p-4">
+                <div class="grid gap-6">
+                    <!-- Brand Logo Area -->
+                    <div class="flex items-center justify-center py-4 border-b border-gray-100">
+                        <a asp-action="Index"
+                               class="text-4xl font-black tracking-tighter text-blue-600 cursor-pointer hover:opacity-80 transition-opacity">
+                            CR
+                        </a>
+                    </div>
+
+                    <!-- Navigation Links -->
+                    <div class="space-y-1">
+                        <a asp-action="Chat" asp-controller="Home"
+                               class="group flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-blue-50 hover:text-blue-700 active:scale-95 transition-all duration-200">
+                            <i class="fa-solid fa-pen-to-square w-5 text-center text-lg group-hover:scale-110 transition-transform"></i>
+                            <span class="font-medium text-sm">Chat</span>
+                        </a>
+
+                        <a asp-controller="Home" asp-action="UploadFile"
+                               class="group flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-blue-50 hover:text-blue-700 active:scale-95 transition-all duration-200">
+                            <i class="fa-solid fa-arrow-up-from-bracket w-5 text-center text-lg group-hover:scale-110 transition-transform"></i>
+                            <span class="font-medium text-sm">Upload File</span>
+                        </a>
                     </div>
                 </div>
-    
-                <script src="~/lib/jquery/dist/jquery.min.js"></script>
-                <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-                <script src="~/js/all.min.js">
-            <script src="~/js/site.js" asp-append-version="true" /></script>
-                    @await RenderSectionAsync("Scripts", required: false)
-                </body>
+            </nav>
+        </header>
+        <div class="col-span-10 container">
+            <main role="main" class="bg-white">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/all.min.js"></script>
+    <script src="~/lib/axios/axios.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true" type="module"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
 
-            </html>
+</html>

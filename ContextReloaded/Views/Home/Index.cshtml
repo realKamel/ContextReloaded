@@ -1,31 +1,29 @@
 @{
     ViewData["Title"] = "Home Page";
 }
-<!-- Added vh-100 to make the wrapper fill the screen height -->
-<section class="chat-warper vh-100 bg-light d-flex flex-column">
-    
-    <div class="row g-0 flex-grow-1 overflow-hidden">
-        <div class="col-12 d-flex flex-column h-100">
-            
-            <div class="chat flex-grow-1 overflow-y-auto p-3">
-                <div class="d-flex flex-column gap-3">
-                    <div class="bg-white p-2 rounded shadow-sm w-75">Message 1: Scroll down to see the input!</div>
-                    <div class="bg-primary text-white p-2 rounded shadow-sm w-75 ms-auto">Message 2: I'm a sender
-                        bubble.</div>
-                        
-                    </div>
-                </div>
 
-                <div class="prompt bg-white border-top">
-                    <form action="" method="post" class="d-flex justify-content-center gap-1 p-3">
-                        <input type="text" placeholder="Chat Your File..."
-                               class="form-control shadow-none p-2 px-4 rounded-pill">
-                        <button type="button" class="btn btn-primary">
-                            <i class="fa-regular fa-circle-right"></i>
-                        </button>
-                    </form>
-                </div>
-
-            </div>
+<section>
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div
+            class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-900/20 rounded-full blur-[120px] glow-effect">
         </div>
-    </section>
+        <div
+            class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-900/20 rounded-full blur-[120px] glow-effect">
+        </div>
+    </div>
+
+    <!-- Layout Grid -->
+    <div class="relative grid grid-cols-12 min-h-screen">
+        <main class="col-span-10 flex flex-col items-center justify-center p-8">
+            <!-- Hero Section -->
+            <div class="text-center mb-12">
+                <h2 class="text-6xl font-black text-white mb-4 tracking-tighter">
+                    <span class="text-blue-600">CONTEXT RELOADED</span>
+                </h2>
+                <p class="text-slate-400 max-w-md mx-auto text-lg">
+                    Chat with Your files
+                </p>
+            </div>
+        </main>
+    </div>
+</section>
