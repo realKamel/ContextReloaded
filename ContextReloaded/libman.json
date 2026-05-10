@@ -11,6 +11,20 @@
       "provider": "cdnjs",
       "library": "alpinejs@3.14.9",
       "destination": "wwwroot/lib/alpinejs"
+    },
+    {
+      "provider": "cdnjs",
+      "library": "jquery@3.7.1",
+      "destination": "wwwroot/lib/jquery"
+    },
+    {
+      "provider": "cdnjs",
+      "library": "bootstrap@5.3.3",
+      "destination": "wwwroot/lib/bootstrap",
+      "files": [
+        "js/bootstrap.bundle.min.js",
+        "css/bootstrap.min.css"
+      ]
     }
   ]
 }
